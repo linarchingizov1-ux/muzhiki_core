@@ -12,6 +12,7 @@ class StoriesModule {
         dio: config.dio,
         placeId: config.placeId,
         creativesUrl: config.creativesUrl,
+        needStoryType: config.needStoryType,
       ),
       placeId: config.placeId,
       sharedPreferences: config.sharedPreferences,

@@ -11,8 +11,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  muzhiki_dependencies:
-    path: ../muzhiki_dependencies
   muzhiki_ui:
     path: ../muzhiki_ui
   dio: ^5.10.0

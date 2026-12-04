@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:muzhiki_dependencies/muzhiki_dependencies.dart';
 import 'package:muzhiki_stories/data/model/story_enums.dart';
 import 'package:muzhiki_stories/data/model/story_item_model.dart';
 import 'package:muzhiki_stories/data/model/story_model.dart';
@@ -94,10 +93,13 @@ class StoriesViewModel extends ChangeNotifier {
           storiesWithPreload,
         );
       }
-    } on AppException catch (e) {
+    } catch (e) {
       if (requestId != _storiesRequestId) return;
       _resetFirstScreenPreload();
-      _state = _state.copyWith(isLoading: false, error: e.message);
+      _state = _state.copyWith(
+        isLoading: false,
+        error: 'Не удалось загрузить сторис',
+      );
       clearViewerStories();
     } finally {
       notifyListeners();
