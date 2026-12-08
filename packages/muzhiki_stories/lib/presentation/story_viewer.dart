@@ -192,16 +192,21 @@ class _StoryViewerState extends State<StoryViewer>
     if (controller != null && controller.isDetailOpen.value) {
       controller.closeDetail();
     } else {
-      controller?.setPaused(
-        reason: StoryPauseReason.closingViewer,
-        isPaused: true,
-      );
-
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).pop(Set<String>.of(controller?.viewedStoryIds ?? {}));
+      _closeViewer();
     }
+  }
+
+  void _closeViewer() {
+    final controller = storyController;
+    controller?.setPaused(
+      reason: StoryPauseReason.closingViewer,
+      isPaused: true,
+    );
+
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).pop(Set<String>.of(controller?.viewedStoryIds ?? {}));
   }
 
   void _finishCloseDrag({required bool shouldClose}) {
@@ -547,8 +552,23 @@ class _StoryViewerState extends State<StoryViewer>
     required String? link,
     required String? label,
   }) async {
-    final isLeaveApp =
-        type == StoryActionType.browser || type == StoryActionType.deeplink;
+    final action = StoryActionEntity(
+      story: story,
+      source: source,
+      type: type,
+      link: link,
+      label: label,
+    );
+
+    if (type == StoryActionType.deeplink) {
+      if (!mounted || _isClosingViewer) return;
+      widget.viewModel.clearNotFound();
+      _closeViewer();
+      await widget.onAction?.call(action);
+      return;
+    }
+
+    final isLeaveApp = type == StoryActionType.browser;
     final isWebViewOpen = type == StoryActionType.webview;
 
     if (isLeaveApp) {
@@ -565,15 +585,7 @@ class _StoryViewerState extends State<StoryViewer>
     }
 
     try {
-      await widget.onAction?.call(
-        StoryActionEntity(
-          story: story,
-          source: source,
-          type: type,
-          link: link,
-          label: label,
-        ),
-      );
+      await widget.onAction?.call(action);
     } finally {
       if (isWebViewOpen) {
         storyController?.setPaused(
