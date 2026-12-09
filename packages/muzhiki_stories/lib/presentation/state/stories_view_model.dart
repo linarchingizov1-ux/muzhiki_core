@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:muzhiki_stories/data/model/story_enums.dart';
 import 'package:muzhiki_stories/data/model/story_item_model.dart';
@@ -19,14 +18,12 @@ class StoriesViewModel extends ChangeNotifier {
   });
 
   final _onceStoriesKeyPrefix = 'stories_once';
-  bool _disposed = false;
   final StoriesRepository repository;
   final int placeId;
   final SharedPreferences sharedPreferences;
   final StoryCacheManager storyCacheManager;
 
   final viewerStories = ValueNotifier<List<StoryModel>>(const []);
-  final Set<String> _failedImageKeys = <String>{};
 
   List<StoryModel> _firstScreenStories = const [];
 
@@ -37,18 +34,6 @@ class StoriesViewModel extends ChangeNotifier {
   int _firstScreenPreloadRequestId = 0;
 
   Future<List<StoryModel>>? _firstScreenPreloadStories;
-
-  void _notifySafely() {
-    if (_disposed) return;
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!_disposed) notifyListeners();
-      });
-    } else {
-      notifyListeners();
-    }
-  }
 
   Future<void> getStories({
     bool isRefresh = false,
@@ -294,27 +279,8 @@ class StoriesViewModel extends ChangeNotifier {
     return '${item.storyId}|${item.id}|${item.imageUrl}';
   }
 
-  bool isImageLoadFailed({required StoryItemModel item}) {
-    final key = storyImageKey(item: item);
-    return key.isNotEmpty && _failedImageKeys.contains(key);
-  }
-
-  void setImageLoadFailed({required StoryItemModel item}) {
-    final key = storyImageKey(item: item);
-    if (key.isEmpty) return;
-    if (_failedImageKeys.add(key)) _notifySafely();
-  }
-
-  void clearImageLoadFailed({required StoryItemModel item}) {
-    final key = storyImageKey(item: item);
-    if (key.isEmpty) return;
-    if (_failedImageKeys.remove(key)) _notifySafely();
-  }
-
   @override
   void dispose() {
-    _disposed = true;
-    _failedImageKeys.clear();
     viewerStories.dispose();
     super.dispose();
   }

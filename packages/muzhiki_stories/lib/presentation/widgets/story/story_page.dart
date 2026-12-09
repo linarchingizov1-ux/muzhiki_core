@@ -80,9 +80,8 @@ class _StoryPageState extends State<StoryPage> {
                 mode: imageInfo.mode,
               ),
               viewModel: widget.viewModel,
-              mode: imageInfo.mode,
-              onImageLoadedChanged: _isCurrentPage
-                  ? widget.storyController.setCurrentImageLoaded
+              onImageLoadingChanged: _isCurrentPage
+                  ? widget.storyController.setCurrentImageLoading
                   : null,
             ),
             builder: (context, size, child) {

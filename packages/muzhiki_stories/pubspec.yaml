@@ -28,3 +28,4 @@ dev_dependencies:
 flutter:
   assets:
     - assets/svg/close.svg
+    - assets/webp/story_image_placeholder.webp
