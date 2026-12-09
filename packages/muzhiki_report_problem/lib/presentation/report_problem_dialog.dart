@@ -20,11 +20,13 @@ import 'package:provider/provider.dart';
 class ReportProblemDialog extends StatefulWidget {
   final ReportProblemConfig config;
   final QueueManager queueManager;
+  final bool openedByShake;
 
   const ReportProblemDialog({
     super.key,
     required this.config,
     required this.queueManager,
+    this.openedByShake = true,
   });
 
   @override
@@ -118,14 +120,16 @@ class _ReportProblemDialogState extends State<ReportProblemDialog> {
                   ),
                 ),
                 SizedBox(height: 21.h),
-                Center(
-                  child: SvgPicture.asset(
-                    ReportProblemAssets.vibrateSVG,
-                    width: 122.r,
-                    height: 122.r,
+                if (widget.openedByShake) ...[
+                  Center(
+                    child: SvgPicture.asset(
+                      ReportProblemAssets.vibrateSVG,
+                      width: 122.r,
+                      height: 122.r,
+                    ),
                   ),
-                ),
-                SizedBox(height: 21.h),
+                  SizedBox(height: 21.h),
+                ],
                 Text(
                   'Сообщить о проблеме',
                   style: TextStyle(
@@ -135,16 +139,18 @@ class _ReportProblemDialogState extends State<ReportProblemDialog> {
                     color: MuzhikiColors.black23,
                   ),
                 ),
-                SizedBox(height: 12.h),
-                Text(
-                  'Это окно открылось потому что вы потрясли устройство',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w500,
-                    height: 1.3,
-                    color: MuzhikiColors.alertTextGrey,
+                if (widget.openedByShake) ...[
+                  SizedBox(height: 12.h),
+                  Text(
+                    'Это окно открылось потому что вы потрясли устройство',
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w500,
+                      height: 1.3,
+                      color: MuzhikiColors.alertTextGrey,
+                    ),
                   ),
-                ),
+                ],
                 SizedBox(height: 27.h),
                 MultilineInputCard(
                   controller: viewModel.descriptionController,

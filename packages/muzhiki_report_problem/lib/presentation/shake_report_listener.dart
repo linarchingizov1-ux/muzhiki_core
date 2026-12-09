@@ -25,6 +25,20 @@ class ShakeReportListener extends StatefulWidget {
     required this.navigatorKey,
   });
 
+  /// Opens the report form using the nearest listener's configuration.
+  /// [context] must belong to a descendant of a [ShakeReportListener].
+  static Future<void> openReportDialog(BuildContext context) async {
+    final listener = context
+        .findAncestorStateOfType<_ShakeReportListenerState>();
+    if (listener == null) {
+      throw FlutterError(
+        'ShakeReportListener.openReportDialog не нашел context '
+        'попробуй передать ему root context древа.',
+      );
+    }
+    await listener._openDialog();
+  }
+
   @override
   State<ShakeReportListener> createState() => _ShakeReportListenerState();
 }
@@ -42,22 +56,22 @@ class _ShakeReportListenerState extends State<ShakeReportListener> {
       minimumShakeCount: 2,
       shakeThresholdGravity: isIos ? 1.7 : 2,
       shakeSlopTimeMS: isIos ? 200 : 400,
-      onPhoneShake: (_) => _openDialog(),
+      onPhoneShake: (_) => _openDialog(openedByShake: true),
     );
   }
 
-  Future<void> _openDialog() async {
+  Future<void> _openDialog({bool openedByShake = false}) async {
     if (_isDialogOpen) return;
-    _isDialogOpen = true;
     final navigatorContext = widget.navigatorKey.currentContext;
     if (navigatorContext == null) return;
-    if (await Vibration.hasVibrator()) {
-      unawaited(
-        Vibration.vibrate(duration: 100, amplitude: 200, sharpness: 0.7),
-      );
-    }
+    _isDialogOpen = true;
     try {
-      if (!navigatorContext.mounted) return;
+      if (openedByShake && await Vibration.hasVibrator()) {
+        unawaited(
+          Vibration.vibrate(duration: 100, amplitude: 200, sharpness: 0.7),
+        );
+      }
+      if (!mounted || !navigatorContext.mounted) return;
       await AppStandartDialog.open<void>(
         context: navigatorContext,
         backgroundColor: MuzhikiColors.appBackgroud,
@@ -74,6 +88,7 @@ class _ShakeReportListenerState extends State<ShakeReportListener> {
         child: ReportProblemDialog(
           config: widget.config,
           queueManager: widget.queueManager,
+          openedByShake: openedByShake,
         ),
       );
     } finally {
