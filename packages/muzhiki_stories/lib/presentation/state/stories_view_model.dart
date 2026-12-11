@@ -275,10 +275,6 @@ class StoriesViewModel extends ChangeNotifier {
     await completer.future;
   }
 
-  String storyImageKey({required StoryItemModel item}) {
-    return '${item.storyId}|${item.id}|${item.imageUrl}';
-  }
-
   @override
   void dispose() {
     viewerStories.dispose();

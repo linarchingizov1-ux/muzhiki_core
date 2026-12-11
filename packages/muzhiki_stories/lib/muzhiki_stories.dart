@@ -1,5 +1,6 @@
 export 'config/stories_config.dart';
 export 'config/stories_module.dart';
+export 'data/extension/story_item_model_extension.dart';
 export 'data/model/story_enums.dart';
 export 'data/model/story_item_model.dart';
 export 'data/model/story_model.dart';

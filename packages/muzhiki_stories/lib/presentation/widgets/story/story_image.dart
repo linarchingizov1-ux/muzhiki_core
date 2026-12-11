@@ -1,24 +1,25 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:muzhiki_stories/data/extension/story_item_model_extension.dart';
 import 'package:muzhiki_stories/data/model/story_item_model.dart';
-import 'package:muzhiki_stories/presentation/state/stories_view_model.dart';
 import 'package:muzhiki_ui/muzhiki_ui.dart';
 
 class StoryImage extends StatefulWidget {
-  const StoryImage({
-    super.key,
+  StoryImage({
     required this.item,
     required this.imageProvider,
-    required this.viewModel,
     this.alignment = Alignment.center,
     this.showLoader = true,
     this.onImageLoadingChanged,
-  });
+  }) : // Ключ по картинке пересоздает состояние при ее смене, чтобы лоадер
+       // и пауза прогресса не остались от прошлой картинки, без ключа здесь
+       // состояние придется сбрасывать в didUpdateWidget или передавать
+       // в StoryImage такой же ключ со всех экранов
+       super(key: ValueKey(item?.imageKey));
 
   final StoryItemModel? item;
   final ImageProvider imageProvider;
-  final StoriesViewModel viewModel;
   final Alignment alignment;
   final bool showLoader;
   final ValueChanged<bool>? onImageLoadingChanged;
@@ -41,24 +42,7 @@ class _StoryImageState extends State<StoryImage> {
   void didUpdateWidget(StoryImage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final oldItem = oldWidget.item;
-    final item = widget.item;
-    final oldStoryImageKey = oldItem == null
-        ? null
-        : widget.viewModel.storyImageKey(item: oldItem);
-    final storyImageKey = item == null
-        ? null
-        : widget.viewModel.storyImageKey(item: item);
-
-    if (oldStoryImageKey != storyImageKey) {
-      _hasFrame = false;
-      _hasImageLoadError = false;
-      _notifyImageLoading(true);
-      return;
-    }
-
-    if (oldWidget.onImageLoadingChanged != widget.onImageLoadingChanged ||
-        oldWidget.viewModel != widget.viewModel) {
+    if (oldWidget.onImageLoadingChanged != widget.onImageLoadingChanged) {
       _notifyImageLoading(!_hasFrame && !_hasImageLoadError);
     }
   }
@@ -73,16 +57,11 @@ class _StoryImageState extends State<StoryImage> {
     });
   }
 
-  void _setImageLoadFailed(StoryItemModel item) {
+  void _setImageLoadFailed() {
     if (_hasImageLoadError) return;
 
-    final storyImageKey = widget.viewModel.storyImageKey(item: item);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          widget.item == null ||
-          widget.viewModel.storyImageKey(item: widget.item!) != storyImageKey) {
-        return;
-      }
+      if (!mounted) return;
       setState(() => _hasImageLoadError = true);
       _notifyImageLoading(false);
     });
@@ -113,7 +92,6 @@ class _StoryImageState extends State<StoryImage> {
               ),
             ),
           Image(
-            key: ValueKey(widget.viewModel.storyImageKey(item: widget.item!)),
             image: widget.imageProvider,
             fit: BoxFit.cover,
             alignment: widget.alignment,
@@ -121,23 +99,20 @@ class _StoryImageState extends State<StoryImage> {
             height: double.infinity,
             gaplessPlayback: false,
             errorBuilder: (context, error, stackTrace) {
-              _setImageLoadFailed(widget.item!);
+              _setImageLoadFailed();
 
-              return _StoryImagePlaceholder(alignment: widget.alignment);
+              return AnimatedOpacity(
+                opacity: _hasImageLoadError ? 1 : 0,
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOut,
+                child: _StoryImagePlaceholder(alignment: widget.alignment),
+              );
             },
             frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
               final hasFrame = wasSynchronouslyLoaded || frame != null;
               if (hasFrame && !_hasFrame) {
-                final storyImageKey = widget.viewModel.storyImageKey(
-                  item: widget.item!,
-                );
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted ||
-                      widget.item == null ||
-                      widget.viewModel.storyImageKey(item: widget.item!) !=
-                          storyImageKey) {
-                    return;
-                  }
+                  if (!mounted) return;
                   setState(() => _hasFrame = true);
                   _notifyImageLoading(false);
                 });
