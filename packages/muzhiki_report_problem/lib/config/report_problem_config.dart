@@ -22,6 +22,7 @@ class ReportAppInfo {
 
 class ReportProblemConfig {
   final String? explicitMpid;
+  final String? ocid;
   final Object? _rawAppInfo;
   final Object? _legacySession;
   final Object? _legacyTalker;
@@ -39,7 +40,9 @@ class ReportProblemConfig {
   final double dialogBottomRadius;
 
   const ReportProblemConfig({
-    this.explicitMpid,
+    String? mpid,
+    String? explicitMpid,
+    this.ocid,
     required Object appInfo,
     required this.dio,
     required this.appName,
@@ -54,7 +57,8 @@ class ReportProblemConfig {
     @Deprecated('Use consoleLogs instead') Object? talker,
     @Deprecated('Use recentRequests instead') Object? requestStorage,
     @Deprecated('Use showMessage instead') Object? bannerController,
-  }) : _rawAppInfo = appInfo,
+  }) : explicitMpid = mpid ?? explicitMpid,
+       _rawAppInfo = appInfo,
        _legacySession = session,
        _legacyTalker = talker,
        _legacyRequestStorage = requestStorage,

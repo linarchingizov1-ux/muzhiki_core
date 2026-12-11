@@ -28,6 +28,7 @@ class ReportProblemViewModel extends ChangeNotifier {
   static const _maxScreenshotBytes = 10 * 1024 * 1024;
 
   int? get _mpid => int.tryParse(config.mpid ?? '');
+  int? get _ocid => int.tryParse(config.ocid ?? '');
 
   String get _occurredAt => DateTime.now().toUtc().toIso8601String();
 
@@ -173,7 +174,8 @@ class ReportProblemViewModel extends ChangeNotifier {
     try {
       final payload = <String, Object?>{
         'description': descriptionController.text.trim(),
-        'mpid': _mpid,
+        if (_mpid case final int mpid) 'mpid': mpid,
+        if (_ocid case final int ocid) 'ocid': ocid,
         'occurred_at': _occurredAt,
         'app': _app,
         'device': await _device(),

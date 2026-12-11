@@ -30,7 +30,7 @@ class AppStandartDialog {
         duration: const Duration(milliseconds: 350),
         reverseDuration: const Duration(milliseconds: 250),
       ),
-      builder: (_) {
+      builder: (sheetContext) {
         final sheetColor = backgroundColor ?? MuzhikiColors.white;
 
         if (height != null) {
@@ -67,7 +67,11 @@ class AppStandartDialog {
               canPop: canPop,
               child:
                   Padding(
-                        padding: outerPadding ?? EdgeInsets.all(8.r),
+                        padding: (outerPadding ?? EdgeInsets.all(8.r)).add(
+                          EdgeInsets.only(
+                            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+                          ),
+                        ),
                         child: Container(
                           width: double.infinity,
                           padding: EdgeInsets.all(20.w),
