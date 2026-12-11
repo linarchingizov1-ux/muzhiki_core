@@ -82,8 +82,8 @@ class StoryController {
     if (isPauseReasonsChanged) _syncPlayback();
   }
 
-  void setCurrentImageLoaded(bool isImageLoaded) {
-    setPaused(reason: StoryPauseReason.imageLoading, isPaused: !isImageLoaded);
+  void setCurrentImageLoading(bool isLoading) {
+    setPaused(reason: StoryPauseReason.imageLoading, isPaused: isLoading);
   }
 
   void _syncPlayback() {
@@ -172,7 +172,7 @@ class StoryController {
 
   void _setStoryItem({required int storyIndex, required int itemIndex}) {
     resetDetail();
-    setCurrentImageLoaded(false);
+    setCurrentImageLoading(true);
     currentStoryIndex.value = storyIndex;
     currentItemIndex.value = itemIndex;
     setCurrentStoryViewed();

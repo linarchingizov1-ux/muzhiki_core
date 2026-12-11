@@ -1,5 +1,6 @@
 export 'config/stories_config.dart';
 export 'config/stories_module.dart';
+export 'data/extension/story_item_model_extension.dart';
 export 'data/model/story_enums.dart';
 export 'data/model/story_item_model.dart';
 export 'data/model/story_model.dart';
@@ -17,4 +18,3 @@ export 'presentation/service/story_cache_manager.dart';
 export 'presentation/service/story_controller.dart';
 export 'presentation/widgets/story/story_image.dart';
 export 'presentation/widgets/story/story_page.dart';
-export 'presentation/widgets/story/story_image_error_placeholder.dart';

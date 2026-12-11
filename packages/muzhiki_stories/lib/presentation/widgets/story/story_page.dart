@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:muzhiki_stories/data/model/story_enums.dart';
-import 'package:muzhiki_stories/data/model/story_item_model.dart';
-import 'package:muzhiki_stories/presentation/service/story_controller.dart';
-import 'package:muzhiki_stories/presentation/state/stories_view_model.dart';
-import 'package:muzhiki_stories/presentation/widgets/story/story_geometry.dart';
-import 'package:muzhiki_stories/presentation/widgets/story/story_image.dart';
+import 'package:muzhiki_stories/muzhiki_stories.dart';
 import 'package:soft_edge_blur/soft_edge_blur.dart';
 
 class StoryPage extends StatefulWidget {
@@ -50,10 +45,7 @@ class _StoryPageState extends State<StoryPage> {
         ? controller.currentItemIndex.value.clamp(0, items.length - 1)
         : 0;
 
-    return (
-      item: items[itemIndex],
-      mode: story.firstScreenMode,
-    );
+    return (item: items[itemIndex], mode: story.firstScreenMode);
   }
 
   @override
@@ -73,16 +65,13 @@ class _StoryPageState extends State<StoryPage> {
           child: ValueListenableBuilder<double>(
             valueListenable: widget.storyController.sheetSize,
             child: StoryImage(
-              key: ValueKey('${widget.page}-${item?.id ?? 'empty'}'),
               item: item,
               imageProvider: widget.viewModel.storyCacheManager.imageProvider(
                 imageUrl: imageUrl,
                 mode: imageInfo.mode,
               ),
-              viewModel: widget.viewModel,
-              mode: imageInfo.mode,
-              onImageLoadedChanged: _isCurrentPage
-                  ? widget.storyController.setCurrentImageLoaded
+              onImageLoadingChanged: _isCurrentPage
+                  ? widget.storyController.setCurrentImageLoading
                   : null,
             ),
             builder: (context, size, child) {
