@@ -4,6 +4,7 @@ import 'package:muzhiki_dependencies/network/extension/dio_error_extension.dart'
 import 'package:muzhiki_dependencies/network/extension/req_and_res_size_bytes.dart';
 import 'package:muzhiki_dependencies/network/metrics/data/model/request_metric.dart';
 import 'package:muzhiki_dependencies/network/metrics/request_storage.dart';
+import 'package:muzhiki_dependencies/network/metrics/traceparent_generator.dart';
 
 import 'package:muzhiki_dependencies/network/network_type_service.dart';
 import 'package:muzhiki_dependencies/service/app_version/model/app_info_model.dart';
@@ -11,9 +12,11 @@ import 'package:muzhiki_dependencies/service/session/session.dart';
 import 'package:muzhiki_dependencies/service/session/user_session.dart';
 
 class MetricsContext {
-  MetricsContext(this.startedAt) : stopwatch = Stopwatch()..start();
+  MetricsContext(this.startedAt, this.traceparent)
+    : stopwatch = Stopwatch()..start();
 
   final DateTime startedAt;
+  final String traceparent;
   final Stopwatch stopwatch;
   bool completed = false;
 }
@@ -41,7 +44,12 @@ class MetricsInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
-    options.extra['metrics'] = MetricsContext(DateTime.now().toUtc());
+    final traceparent = TraceparentGenerator.generate();
+    options.headers[TraceparentGenerator.headerName] = traceparent;
+    options.extra['metrics'] = MetricsContext(
+      DateTime.now().toUtc(),
+      traceparent,
+    );
     handler.next(options);
   }
 
@@ -106,6 +114,8 @@ class MetricsInterceptor extends Interceptor {
       requestId:
           response?.headers.value('x-request-id') ??
           error?.response?.headers.value('x-request-id'),
+
+      traceparent: context.traceparent,
     );
 
     unawaited(

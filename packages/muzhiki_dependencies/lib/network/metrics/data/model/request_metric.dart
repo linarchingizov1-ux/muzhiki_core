@@ -31,6 +31,8 @@ abstract class RequestMetric with _$RequestMetric {
     @JsonKey(name: 'vpn_active') required bool? vpnActive,
 
     @JsonKey(name: 'request_id') String? requestId,
+
+    String? traceparent,
   }) = _RequestMetric;
 
   factory RequestMetric.fromJson(Map<String, dynamic> json) =>

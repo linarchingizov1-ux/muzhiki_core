@@ -326,10 +326,11 @@ class DioErrorMapper {
     }
 
     if (e.type == DioExceptionType.badResponse) {
-      final message = _mapStatusCode(statusCode, data);
+      final rawMessage = _mapStatusCode(statusCode, data);
+      final message = _upperFirstLetter(rawMessage);
       final unsuccessUserSupportApp =
-          e.response?.statusCode == 401 && message.contains("не найден") ||
-          message.contains("не найдена");
+          e.response?.statusCode == 401 && rawMessage.contains("не найден") ||
+          rawMessage.contains("не найдена");
       final isFakeUser = e.response?.statusCode == 403;
 
       if (unsuccessUserSupportApp) {
@@ -406,7 +407,7 @@ class DioErrorMapper {
       final backendMessage = _extractBackendMessage(data);
       if (backendMessage != null) {
         return AppNetworkException(
-          message: backendMessage,
+          message: _upperFirstLetter(backendMessage),
           statusCode: statusCode,
           originalError: e,
         );
@@ -613,5 +614,11 @@ class DioErrorMapper {
     }
 
     return text;
+  }
+
+  static String _upperFirstLetter(String text) {
+    if (text.isEmpty) return text;
+
+    return text[0].toUpperCase() + text.substring(1);
   }
 }

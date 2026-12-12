@@ -21,6 +21,7 @@ _RequestMetric _$RequestMetricFromJson(Map<String, dynamic> json) =>
       networkType: $enumDecode(_$RequestNetworkEnumMap, json['network_type']),
       vpnActive: json['vpn_active'] as bool?,
       requestId: json['request_id'] as String?,
+      traceparent: json['traceparent'] as String?,
     );
 
 Map<String, dynamic> _$RequestMetricToJson(_RequestMetric instance) =>
@@ -38,6 +39,7 @@ Map<String, dynamic> _$RequestMetricToJson(_RequestMetric instance) =>
       'network_type': _$RequestNetworkEnumMap[instance.networkType]!,
       'vpn_active': instance.vpnActive,
       'request_id': instance.requestId,
+      'traceparent': instance.traceparent,
     };
 
 const _$RequestMethodEnumMap = {
