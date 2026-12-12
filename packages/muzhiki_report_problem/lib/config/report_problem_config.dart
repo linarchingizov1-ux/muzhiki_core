@@ -30,6 +30,7 @@ class ReportProblemConfig {
   final Object? _legacyBannerController;
   final Dio dio;
   final String appName;
+
   final List<Map<String, dynamic>> Function()? recentRequests;
   final List<Map<String, dynamic>> Function()? consoleLogs;
   final String Function()? networkType;
@@ -123,6 +124,7 @@ class ReportProblemConfig {
           'duration_ms': value.durationMs,
           'success': value.success,
           'request_id': value.requestId,
+          'traceparent': json['traceparent'],
           'error': json['error_type'],
         };
       }).toList();

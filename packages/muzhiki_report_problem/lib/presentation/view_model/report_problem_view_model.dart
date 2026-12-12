@@ -100,6 +100,16 @@ class ReportProblemViewModel extends ChangeNotifier {
     return items.length > 10 ? items.sublist(items.length - 10) : items;
   }
 
+  /// traceparent последнего неудачного запроса, иначе последнего запроса
+  String? _traceparent(List<Map<String, dynamic>> requests) {
+    if (requests.isEmpty) return null;
+    final request = requests.lastWhere(
+      (request) => request['success'] == false,
+      orElse: () => requests.last,
+    );
+    return request['traceparent'] as String?;
+  }
+
   Map<String, dynamic> _screenRoute() {
     return config.screenInfo?.call() ??
         {'route': null, 'name': null, 'previous_route': null};
@@ -172,6 +182,7 @@ class ReportProblemViewModel extends ChangeNotifier {
     submitError = null;
     notifyListeners();
     try {
+      final recentRequests = _recentRequests();
       final payload = <String, Object?>{
         'description': descriptionController.text.trim(),
         if (_mpid case final int mpid) 'mpid': mpid,
@@ -181,7 +192,9 @@ class ReportProblemViewModel extends ChangeNotifier {
         'device': await _device(),
         'connection': await _connection(),
         'console_logs': _consoleLogs(),
-        'recent_requests': _recentRequests(),
+        'recent_requests': recentRequests,
+        if (_traceparent(recentRequests) case final String traceparent)
+          'traceparent': traceparent,
         'screen': _screenRoute(),
       };
 
