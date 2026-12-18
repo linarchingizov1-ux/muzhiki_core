@@ -7,6 +7,10 @@ abstract class ChatRepository {
   Future getMyChannel();
   Future<int> createSession({required int channelId});
   Future<SocketConnectionModel> getMessageChat({required int sessionId});
+  Future<({SocketConnectionModel chat, bool? hasMore})> getChatHistory({
+    required int sessionId,
+    String? before,
+  });
   Future<bool> reopenWebChat({required int sessionId});
   Future<bool> postScoreWebChat({required int sessionId, required int score});
   Future<void> sendProblems({

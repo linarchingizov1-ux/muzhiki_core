@@ -116,6 +116,7 @@ class _ChatMessageWidgetsState extends State<ChatMessageWidgets> {
     final messages = showSkeleton
         ? ChatMessageWidgets._skeletonPlaceholders
         : data!.messages;
+    final showLoadMoreLoader = !showSkeleton && data!.isLoadingMore;
     final hasFooter =
         data?.socket?.footerState == ChatFooterState.chat ||
         data?.socket?.footerState == ChatFooterState.initial;
@@ -126,58 +127,80 @@ class _ChatMessageWidgetsState extends State<ChatMessageWidgets> {
       child: Column(
         children: [
           Expanded(
-            child: ListView.separated(
-              reverse: true,
-              scrollCacheExtent: ScrollCacheExtent.pixels(300),
-              physics: showSkeleton
-                  ? const NeverScrollableScrollPhysics()
-                  : null,
-              padding: EdgeInsets.only(
-                top: widget.topInset + 80.h,
-                left: 17.w,
-                right: 17.w,
-                bottom: hasFooter
-                    ? MediaQuery.paddingOf(context).bottom + 65.h + 16.h
-                    : 16.h,
-              ),
-              itemCount: messages.length,
-              separatorBuilder: (_, _) => SizedBox(height: 10.h),
-              itemBuilder: (context, index) {
-                final mess = messages[index];
-                final isMe = mess.type == MessageType.client;
-                final animateInsert =
-                    !showSkeleton &&
-                    index == 0 &&
-                    _armed &&
-                    !_knownIds.contains(mess.id);
-
-                if (animateInsert) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _knownIds.add(mess.id);
-                  });
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification.depth == 0 &&
+                    data?.hasMore == true &&
+                    notification.metrics.extentAfter < 300 &&
+                    (notification is ScrollUpdateNotification &&
+                            (notification.scrollDelta ?? 0) > 0 ||
+                        notification is OverscrollNotification &&
+                            notification.overscroll > 0)) {
+                  widget.websocket.loadMore();
                 }
-
-                return _other.skelet(
-                  enable: showSkeleton,
-                  child: ChatMessageBubble(
-                    animateInsert: animateInsert,
-                    chatCubit: widget.chatCubit,
-                    directory: widget.directory,
-                    websocketChat: widget.websocket,
-                    key: ValueKey(mess.id),
-                    avatar: data?.operatorAvatar,
-                    mess: mess,
-                    attachments: mess.attachments,
-                    isMe: isMe,
-                    messageDate:
-                        mess.createdAt?.formatDateOnlyTime ??
-                        DateTime.now().formatDateOnlyTime,
-                  ),
-                );
+                return false;
               },
+              child: ListView.separated(
+                reverse: true,
+                scrollCacheExtent: ScrollCacheExtent.pixels(300),
+                physics: showSkeleton
+                    ? const NeverScrollableScrollPhysics()
+                    : data?.hasMore == true
+                    ? const AlwaysScrollableScrollPhysics()
+                    : null,
+                padding: EdgeInsets.only(
+                  top: widget.topInset + 80.h,
+                  left: 17.w,
+                  right: 17.w,
+                  bottom: hasFooter
+                      ? MediaQuery.paddingOf(context).bottom + 65.h + 16.h
+                      : 16.h,
+                ),
+                itemCount: messages.length + (showLoadMoreLoader ? 1 : 0),
+                separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                itemBuilder: (context, index) {
+                  if (index == messages.length) {
+                    return const Center(
+                      child: CircularProgressIndicator.adaptive(),
+                    );
+                  }
+                  final mess = messages[index];
+                  final isMe = mess.type == MessageType.client;
+                  final animateInsert =
+                      !showSkeleton &&
+                      index == 0 &&
+                      _armed &&
+                      !_knownIds.contains(mess.id);
+
+                  if (animateInsert) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      _knownIds.add(mess.id);
+                    });
+                  }
+
+                  return _other.skelet(
+                    enable: showSkeleton,
+                    child: ChatMessageBubble(
+                      animateInsert: animateInsert,
+                      chatCubit: widget.chatCubit,
+                      directory: widget.directory,
+                      websocketChat: widget.websocket,
+                      key: ValueKey(mess.id),
+                      avatar: data?.operatorAvatar,
+                      mess: mess,
+                      attachments: mess.attachments,
+                      isMe: isMe,
+                      messageDate:
+                          mess.createdAt?.formatDateOnlyTime ??
+                          DateTime.now().formatDateOnlyTime,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-          if (widget.snapshot.data != null && widget.snapshot.data!.socket != null)
+          if (widget.snapshot.data != null &&
+              widget.snapshot.data!.socket != null)
             Builder(
               builder: (context) {
                 switch (widget.snapshot.data!.socket!.footerState) {

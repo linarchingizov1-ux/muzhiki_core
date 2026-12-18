@@ -45,13 +45,25 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<SocketConnectionModel> getMessageChat({required int sessionId}) async {
+    final history = await getChatHistory(sessionId: sessionId);
+    return history.chat;
+  }
+
+  @override
+  Future<({SocketConnectionModel chat, bool? hasMore})> getChatHistory({
+    required int sessionId,
+    String? before,
+  }) async {
     try {
       final response = await dio.get(
         SupportPath.getMessageChat(sessionId: sessionId),
+        queryParameters: before == null ? null : {'before': before},
       );
-      final data = SocketConnectionModel.fromJson(response.data);
-
-      return data;
+      final data = response.data as Map<String, dynamic>;
+      return (
+        chat: SocketConnectionModel.fromJson(data),
+        hasMore: data['has_more'] as bool?,
+      );
     } catch (e, st) {
       Talker().error(e, st);
       throw AppErrorMapper.I.map(e, st);
