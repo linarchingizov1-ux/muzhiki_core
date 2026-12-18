@@ -70,10 +70,6 @@ class AppWebsocketChat {
   final List<PendingMessage> _pendingMessages = [];
   final Set<String> _inflightUuids = {};
   Timer? _persistTimer;
-  static const _historyPageSize = 30;
-  List<MessageModel> _olderMessages = const [];
-  String? _historyBefore;
-  int _historyRevision = 0;
 
   void _emit(WebSocketChatState Function(WebSocketChatState state) updater) {
     if (_controller.isClosed) return;
@@ -137,7 +133,7 @@ class AppWebsocketChat {
       sessionId: sessionChatId,
       channelId: channelId,
       socket: _state.socket,
-      messages: [..._state.messages, ..._olderMessages],
+      messages: _state.messages,
       pending: List<PendingMessage>.from(_pendingMessages),
     );
   }
@@ -192,47 +188,18 @@ class AppWebsocketChat {
     _isConnecting = true;
 
     try {
-      final history = await chatUsecase.getChatHistory(
+      final socketConnection = await chatUsecase.getMessageChat(
         sessionId: sessionChatId!,
       );
-      if (_disposed) return;
-
-      final socketConnection = history.chat;
-      final messages = socketConnection.messages.reversed.toList();
-      _historyRevision++;
-      _historyBefore = history.hasMore == true ? messages.lastOrNull?.id : null;
-      _olderMessages = const [];
+      final messages = List<MessageModel>.from(
+        (socketConnection.messages).reversed,
+      );
 
       _emit((s) {
-        final visible = s.messages.where(
-          (m) => m.status != MessageStatus.sending,
-        );
-        var updated = messages;
-        if (history.hasMore == null) {
-          // The legacy endpoint returns all messages without page metadata.
-          final visibleCount = visible.length > _historyPageSize
-              ? visible.length
-              : _historyPageSize;
-          updated = messages.take(visibleCount).toList();
-          _olderMessages = messages.skip(visibleCount).toList();
-        } else if (_historyBefore != null) {
-          // Retain already visible history if it overlaps the refreshed page.
-          final lastId = messages.last.id;
-          final ids = messages.map((m) => m.id).toSet();
-          final overlap = visible.toList().indexWhere((m) => m.id == lastId);
-          if (overlap >= 0) {
-            updated = [
-              ...messages,
-              ...visible.skip(overlap + 1).where((m) => ids.add(m.id)),
-            ];
-          }
-        }
         return s.copyWith(
           socket: socketConnection,
-          messages: _mergePending(updated),
+          messages: _mergePending(messages),
           isConnecting: false,
-          hasMore: _historyBefore != null || _olderMessages.isNotEmpty,
-          isLoadingMore: false,
         );
       });
 
@@ -271,52 +238,6 @@ class AppWebsocketChat {
       _handleError(e, st, showBanner: true);
     } finally {
       _isConnecting = false;
-    }
-  }
-
-  Future<void> loadMore() async {
-    final sessionId = sessionChatId;
-    if (_disposed ||
-        sessionId == null ||
-        !_state.hasMore ||
-        _state.isLoadingMore) {
-      return;
-    }
-
-    final revision = _historyRevision;
-    final before = _historyBefore;
-    _emit((s) => s.copyWith(isLoadingMore: true));
-    try {
-      final List<MessageModel> older;
-      if (before == null) {
-        older = _olderMessages.take(_historyPageSize).toList();
-        _olderMessages = _olderMessages.skip(older.length).toList();
-      } else {
-        final history = await chatUsecase.getChatHistory(
-          sessionId: sessionId,
-          before: before,
-        );
-        if (_disposed || revision != _historyRevision) return;
-
-        older = history.chat.messages.reversed.toList();
-        final nextBefore = older.lastOrNull?.id;
-        _historyBefore = history.hasMore == true && nextBefore != before
-            ? nextBefore
-            : null;
-      }
-
-      _emit((s) {
-        final ids = s.messages.map((m) => m.id).toSet();
-        return s.copyWith(
-          messages: [...s.messages, ...older.where((m) => ids.add(m.id))],
-          hasMore: _historyBefore != null || _olderMessages.isNotEmpty,
-          isLoadingMore: false,
-        );
-      });
-    } catch (e, st) {
-      if (_disposed || revision != _historyRevision) return;
-      _emit((s) => s.copyWith(isLoadingMore: false));
-      _handleError(e, st, showBanner: true);
     }
   }
 

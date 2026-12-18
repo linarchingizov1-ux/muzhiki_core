@@ -24,8 +24,6 @@ class WebSocketChatState {
   final String? errorMessage;
 
   final bool isConnecting;
-  final bool hasMore;
-  final bool isLoadingMore;
 
   const WebSocketChatState({
     this.messages = const [],
@@ -34,8 +32,6 @@ class WebSocketChatState {
     this.hasError = false,
     this.errorMessage,
     this.isConnecting = true,
-    this.hasMore = false,
-    this.isLoadingMore = false,
   });
 
   bool get showMessageSkeleton => isConnecting && messages.isEmpty;
@@ -91,8 +87,6 @@ class WebSocketChatState {
     bool? hasError,
     String? errorMessage,
     bool? isConnecting,
-    bool? hasMore,
-    bool? isLoadingMore,
   }) {
     return WebSocketChatState(
       messages: messages ?? this.messages,
@@ -102,8 +96,6 @@ class WebSocketChatState {
       hasError: hasError ?? this.hasError,
       errorMessage: errorMessage,
       isConnecting: isConnecting ?? this.isConnecting,
-      hasMore: hasMore ?? this.hasMore,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
 }

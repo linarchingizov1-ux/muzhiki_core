@@ -19,11 +19,6 @@ class ChatUseCase {
     required int sessionId,
   }) async => await _chatRepository.getMessageChat(sessionId: sessionId);
 
-  Future<({SocketConnectionModel chat, bool? hasMore})> getChatHistory({
-    required int sessionId,
-    String? before,
-  }) => _chatRepository.getChatHistory(sessionId: sessionId, before: before);
-
   Future<bool> reopenWebChat({required int sessionId}) async =>
       await _chatRepository.reopenWebChat(sessionId: sessionId);
 
